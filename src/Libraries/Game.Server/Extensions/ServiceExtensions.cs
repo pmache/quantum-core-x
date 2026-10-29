@@ -1,4 +1,5 @@
-﻿using Core.Persistence.Extensions;
+﻿using QuantumCore.Game.Skills;
+using Core.Persistence.Extensions;
 using Game.Caching.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -58,6 +59,7 @@ public static class ServiceExtensions
         services.AddSingleton<ISpawnPointProvider, SpawnPointProvider>();
         services.AddSingleton<IMapAttributeProvider, MapAttributeProvider>();
         services.AddSingleton<IJobManager, JobManager>();
+        services.AddSingleton<SkillCooldownTracker>();
         services.AddSingleton<IStructuredFileProvider, StructuredFileProvider>();
         services.AddSingleton<IAtlasProvider, AtlasProvider>();
         services.AddScoped<IGuildManager, GuildManager>();

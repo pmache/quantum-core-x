@@ -20,6 +20,21 @@ public class GameOptions
     public SkillsOptions Skills { get; set; } = new SkillsOptions();
 
     public DropOptions Drops { get; set; } = new DropOptions();
+
+    public CombatOptions Combat { get; set; } = new CombatOptions();
+}
+
+public class CombatOptions
+{
+    /// <summary>
+    /// Time in milliseconds after a successful skill use during which no other skill can be used. 0 disables it.
+    /// </summary>
+    public int GlobalCooldownMs { get; set; } = 1500;
+
+    /// <summary>
+    /// Cooldown in milliseconds per skill id before the same skill can be used again. Skills not listed have none.
+    /// </summary>
+    public Dictionary<int, int> SkillCooldownMs { get; set; } = new();
 }
 
 public class DropOptions
