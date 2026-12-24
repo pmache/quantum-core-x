@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using Csv;
 using Csv.Annotations;
 using Microsoft.Extensions.FileProviders;
@@ -71,6 +71,9 @@ internal class TsvShopProvider : INpcShopProvider, ILoadable
                         .. shopItems
                             .Where(i => i.ShopId == x.ShopId)
                             .Select(i => new ShopItemInfo(i.ItemId, i.Amount))
+                            .Concat(x.NpcId == 9003
+                                ? PlayerUtils.BagItems.Definitions().Select(b => new ShopItemInfo(b.Id, 1))
+                                : [])
                     ]
                 )
             )

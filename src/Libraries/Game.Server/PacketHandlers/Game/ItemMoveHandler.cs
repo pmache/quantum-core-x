@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using QuantumCore.API;
+using QuantumCore.API.Game.Types.Items;
 using QuantumCore.API.Packets;
 using QuantumCore.API.PluginTypes;
 
@@ -34,6 +35,13 @@ public class ItemMoveHandler : IGamePacketHandler<ItemMove>
             return;
         }
 
+        // A bag that still holds items stays where it is
+        if (ctx.Packet.FromWindow == WindowType.INVENTORY && player.Inventory.IsBagInUse(ctx.Packet.FromPosition))
+        {
+            player.SendChatInfo("Najpierw oproznij torbe.");
+            return;
+        }
+
         // Check if target space is available
         if (player.IsSpaceAvailable(item, ctx.Packet.ToWindow, ctx.Packet.ToPosition))
         {
@@ -53,6 +61,12 @@ public class ItemMoveHandler : IGamePacketHandler<ItemMove>
         var other = player.GetItem(ctx.Packet.ToWindow, ctx.Packet.ToPosition);
         if (other is null || ReferenceEquals(other, item))
         {
+            return;
+        }
+
+        if (ctx.Packet.ToWindow == WindowType.INVENTORY && player.Inventory.IsBagInUse(ctx.Packet.ToPosition))
+        {
+            player.SendChatInfo("Najpierw oproznij torbe.");
             return;
         }
 

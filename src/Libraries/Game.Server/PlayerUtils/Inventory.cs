@@ -205,6 +205,141 @@ public class Inventory : IInventory
                 _items.Add(item);
             }
         }
+
+        // Items that lie outside the WoW-style layout (old 45 slot pages) are moved into free usable slots.
+        // If there is no room they stay where they are, so they are never lost; they show up again as soon as
+        // a bag with matching slots is equipped.
+        foreach (var item in _items.ToArray())
+        {
+            var oldPosition = (long)item.Position;
+            if (oldPosition >= Size || IsUsableFor(item, oldPosition))
+            {
+                continue;
+            }
+
+            var target = FindFreePosition(item);
+            if (target < 0 && BagItems.IsBagSlot(oldPosition))
+            {
+                // never let a stored item block a bag slot: park it in the hidden bag area instead
+                target = FindHiddenPosition(item);
+            }
+
+            if (target < 0)
+            {
+                continue;
+            }
+
+            var oldPage = (int)(oldPosition / pageSize);
+            _pages[oldPage].RemoveItem(oldPosition - oldPage * pageSize);
+            var newPage = (int)(target / pageSize);
+            _pages[newPage].Place(item, target - newPage * pageSize);
+            await item.SetAsync(_cacheManager, Owner, Window, (uint)target, _itemRepository);
+        }
+    }
+
+    private int BagCapacity(int bag)
+    {
+        var pageSize = _width * _height;
+        var position = BagItems.FirstBagSlot + bag;
+        var page = position / pageSize;
+        var bagItem = _pages[page].GetItem(position - page * pageSize);
+        if (bagItem is null)
+        {
+            return 0;
+        }
+
+        var proto = _itemManager.GetItem(bagItem.ItemId);
+        return BagItems.IsBag(proto) ? BagItems.Capacity(proto!) : 0;
+    }
+
+    /// <summary>
+    /// WoW-style layout: 16 backpack slots, four bag slots and the slots of the equipped bags
+    /// </summary>
+    public bool IsUsableFor(ItemInstance item, long position)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (position < 0 || position >= Size)
+        {
+            return false;
+        }
+
+        var isBag = BagItems.IsBag(_itemManager.GetItem(item.ItemId));
+        if (position < BagItems.BackpackSlots)
+        {
+            return true;
+        }
+
+        if (BagItems.IsBagSlot(position))
+        {
+            return isBag;
+        }
+
+        if (position >= BagItems.FirstBagSlot || isBag)
+        {
+            return false;
+        }
+
+        var offset = (int)(position - BagItems.FirstBagPosition);
+        return BagCapacity(offset / BagItems.BagSlotsPerBag) > offset % BagItems.BagSlotsPerBag;
+    }
+
+    private long FindHiddenPosition(ItemInstance item)
+    {
+        var pageSize = _width * _height;
+        for (long position = BagItems.FirstBagPosition; position < BagItems.FirstBagSlot; position++)
+        {
+            var page = (int)(position / pageSize);
+            if (_pages[page].IsSpaceAvailable(item, position - page * pageSize))
+            {
+                return position;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>First free slot where the item may go; the bag slots are never picked automatically</summary>
+    private long FindFreePosition(ItemInstance item)
+    {
+        var pageSize = _width * _height;
+        for (long position = 0; position < BagItems.FirstBagSlot; position++)
+        {
+            if (!IsUsableFor(item, position))
+            {
+                continue;
+            }
+
+            var page = (int)(position / pageSize);
+            if (_pages[page].IsSpaceAvailable(item, position - page * pageSize))
+            {
+                return position;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>True when the bag standing in the given bag slot position holds any item</summary>
+    public bool IsBagInUse(ushort bagSlotPosition)
+    {
+        if (!BagItems.IsBagSlot(bagSlotPosition))
+        {
+            return false;
+        }
+
+        var pageSize = _width * _height;
+        var first = BagItems.FirstBagPosition + (bagSlotPosition - BagItems.FirstBagSlot) * BagItems.BagSlotsPerBag;
+        for (var i = 0; i < BagItems.BagSlotsPerBag; i++)
+        {
+            var position = first + i;
+            var page = position / pageSize;
+            if (_pages[page].GetItem(position - page * pageSize) is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -216,20 +351,18 @@ public class Inventory : IInventory
     public async Task<bool> PlaceItemAsync(ItemInstance item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        for (var i = 0; i < _pages.Length; i++)
+        var pageSize = _width * _height;
+        var target = FindFreePosition(item);
+        if (target >= 0)
         {
-            var page = _pages[i];
-
-            var position = page.Place(item);
-            if (position != -1)
+            var i = (int)(target / pageSize);
+            if (_pages[i].Place(item, target - i * pageSize))
             {
-                await item.SetAsync(_cacheManager, Owner, Window, (uint)(position + i * _width * _height),
-                    _itemRepository);
+                await item.SetAsync(_cacheManager, Owner, Window, (uint)target, _itemRepository);
                 _items.Add(item);
 
-
                 var wearSlot = _itemManager.GetWearSlot(item.ItemId);
-                if (wearSlot is not null && position == EquipmentWindow.GetWearPosition(_itemManager, item.ItemId))
+                if (wearSlot is not null && target == EquipmentWindow.GetWearPosition(_itemManager, item.ItemId))
                 {
                     // if item is now "equipped"
                     OnSlotChanged?.Invoke(this, new SlotChangedEventArgs(item, wearSlot.Value));
@@ -253,6 +386,11 @@ public class Inventory : IInventory
     public async Task<bool> PlaceItemAsync(ItemInstance item, ushort position)
     {
         ArgumentNullException.ThrowIfNull(item);
+        if (!IsUsableFor(item, position))
+        {
+            return false;
+        }
+
         var pageSize = _width * _height;
         var page = position / pageSize;
         if (page >= _pages.Length)
@@ -299,6 +437,11 @@ public class Inventory : IInventory
     public bool IsSpaceAvailable(ItemInstance item, ushort position)
     {
         ArgumentNullException.ThrowIfNull(item);
+        if (!IsUsableFor(item, position))
+        {
+            return false;
+        }
+
         var pageSize = _width * _height;
         var page = position / pageSize;
         if (page >= _pages.Length)

@@ -18,6 +18,9 @@ public interface IInventory
     void RemoveItem(ItemInstance item);
     ItemInstance? GetItem(ushort position);
     bool IsSpaceAvailable(ItemInstance item, ushort position);
+
+    /// <summary>True when the bag in the given bag slot position holds any item and so must not be taken out</summary>
+    bool IsBagInUse(ushort bagSlotPosition);
     void MoveItem(ItemInstance item, ushort fromPosition, ushort position);
     void SetEquipment(ItemInstance item, ushort position);
     void RemoveEquipment(ItemInstance item);

@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using QuantumCore.API;
 using QuantumCore.API.Game.Types.Entities;
 using QuantumCore.API.Game.World;
@@ -154,6 +154,11 @@ public class Shop : IShop
 
         var item = p.Inventory.GetItem(position);
         if (item is null)
+        {
+            return;
+        }
+
+        if (p.Inventory.IsBagInUse(position))
         {
             return;
         }

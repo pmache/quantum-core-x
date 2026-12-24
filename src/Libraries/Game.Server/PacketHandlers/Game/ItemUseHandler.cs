@@ -1,7 +1,10 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using QuantumCore.API;
+using QuantumCore.Game.PlayerUtils;
+using QuantumCore.API.Core.Models;
 using QuantumCore.API.Extensions;
+using QuantumCore.API.Game.World;
 using QuantumCore.API.Game.Types.Entities;
 using QuantumCore.API.Game.Types.Items;
 using QuantumCore.API.Game.Types.Skills;
@@ -50,6 +53,13 @@ internal class ItemUseHandler : IGamePacketHandler<ItemUse>
         if (itemProto is null)
         {
             _logger.LogDebug("Cannot find item proto {ItemId}", item.ItemId);
+            return;
+        }
+
+        if (ctx.Packet.Window == WindowType.INVENTORY && BagItems.IsBag(itemProto) &&
+            ctx.Packet.Position < player.Inventory.Size)
+        {
+            await UseBagAsync(player, item, ctx.Packet.Position);
             return;
         }
 
@@ -158,5 +168,51 @@ internal class ItemUseHandler : IGamePacketHandler<ItemUse>
             player.RemoveItem(item);
             player.SendRemoveItem(ctx.Packet.Window, ctx.Packet.Position);
         }
+    }
+
+    /// <summary>
+    /// Using a bag puts it into the first free bag slot, using one that already sits in a bag slot takes it out
+    /// </summary>
+    private static async Task UseBagAsync(IPlayerEntity player, ItemInstance item, ushort position)
+    {
+        if (BagItems.IsBagSlot(position))
+        {
+            if (player.Inventory.IsBagInUse(position))
+            {
+                player.SendChatInfo("Najpierw oproznij torbe.");
+                return;
+            }
+
+            player.RemoveItem(item);
+            if (await player.Inventory.PlaceItemAsync(item))
+            {
+                player.SendRemoveItem(WindowType.INVENTORY, position);
+                player.SendItem(item);
+            }
+            else
+            {
+                await player.SetItemAsync(item, WindowType.INVENTORY, position);
+                player.SendChatInfo("Brak miejsca w plecaku.");
+            }
+
+            return;
+        }
+
+        for (var slot = 0; slot < BagItems.BagCount; slot++)
+        {
+            var target = (ushort)(BagItems.FirstBagSlot + slot);
+            if (player.GetItem(WindowType.INVENTORY, target) is not null)
+            {
+                continue;
+            }
+
+            player.RemoveItem(item);
+            await player.SetItemAsync(item, WindowType.INVENTORY, target);
+            player.SendRemoveItem(WindowType.INVENTORY, position);
+            player.SendItem(item);
+            return;
+        }
+
+        player.SendChatInfo("Wszystkie miejsca na torby sa zajete.");
     }
 }

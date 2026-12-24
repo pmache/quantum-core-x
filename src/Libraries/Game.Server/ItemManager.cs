@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using BinarySerialization;
@@ -68,7 +68,7 @@ internal sealed class ItemManager : IItemManager, ILoadable
         if (!file.Exists)
         {
             _logger.LogWarning("{Path} does not exist, items not loaded", file.PhysicalPath);
-            _items = [];
+            _items = [.. PlayerUtils.BagItems.Definitions()];
             return;
         }
 
@@ -108,7 +108,8 @@ internal sealed class ItemManager : IItemManager, ILoadable
             UpgradeSet = proto.UpgradeSet,
             WearFlags = proto.WearFlags,
             MagicItemPercentage = proto.MagicItemPercentage
-        }).ToImmutableArray();
+        }).Where(proto => !PlayerUtils.BagItems.Definitions().Any(b => b.Id == proto.Id))
+            .Concat(PlayerUtils.BagItems.Definitions()).ToImmutableArray();
     }
 
     /// <summary>
