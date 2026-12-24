@@ -252,7 +252,7 @@ public abstract class Entity : IEntity
                            (victimRating * 2 + 5f) / (victimRating + 95) * 3.0 / 10.0;
 
         var minDamage = GetMinDamage();
-        var maxDamage = GetMaxDamage();
+        var maxDamage = Math.Max(minDamage, GetMaxDamage());
 
         var damage = CoreRandom.GenerateInt32(minDamage, maxDamage + 1) * 2;
         SendDebugDamage(victim, $"{this}->{victim} Base Attack value: {damage}");
@@ -295,7 +295,7 @@ public abstract class Entity : IEntity
                            (victimRating * 2 + 5f) / (victimRating + 95) * 3.0 / 10.0;
 
         var minDamage = GetMinDamage();
-        var maxDamage = GetMaxDamage();
+        var maxDamage = Math.Max(minDamage, GetMaxDamage());
 
         var damage = CoreRandom.GenerateInt32(minDamage, maxDamage + 1) * 2;
         var attack = (int)(GetPoint(EPoint.ATTACK_GRADE) + damage - GetPoint(EPoint.LEVEL) * 2);

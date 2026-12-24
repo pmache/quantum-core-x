@@ -9,11 +9,11 @@ public class ItemData
     [FieldOrder(0)] public uint Id { get; set; }
     [FieldOrder(1)] public uint Unknown { get; set; }
 
-    [FieldOrder(2), FieldLength(25), FieldEncoding("EUC-KR")]
+    [FieldOrder(2), FieldLength(49), FieldEncoding("EUC-KR")]
     [SerializeAs(SerializedType.TerminatedString)]
     public string Name { get; set; } = "";
 
-    [FieldOrder(3), FieldLength(25), FieldEncoding("EUC-KR")]
+    [FieldOrder(3), FieldLength(49), FieldEncoding("EUC-KR")]
     [SerializeAs(SerializedType.TerminatedString)]
     public string TranslatedName { get; set; } = "";
 
@@ -29,7 +29,7 @@ public class ItemData
     [FieldOrder(13)] public uint SellPrice { get; set; }
 #pragma warning disable CA1819 // do not return arrays - required for BinarySerializer
     [FieldOrder(14), FieldLength(5 * 2)] public ItemLimitData[] Limits { get; init; } = [];
-    [FieldOrder(15), FieldLength(5 * 3)] public ItemApplyData[] Applies { get; init; } = [];
+    [FieldOrder(15), FieldLength(5 * 4)] public ItemApplyData[] Applies { get; init; } = [];
     [FieldOrder(16), FieldLength(6 * 4)] public int[] Values { get; init; } = [];
     [FieldOrder(17), FieldLength(3 * 4)] public int[] Sockets { get; init; } = [];
 #pragma warning restore CA1819
