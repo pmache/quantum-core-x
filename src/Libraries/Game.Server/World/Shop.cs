@@ -42,7 +42,7 @@ public class Shop : IShop
             return;
         }
 
-        var (x, y) = _grid.GetFreePosition(1, proto.Size);
+        var (x, y) = _grid.GetFreePosition(1, 1);
         if (x == -1)
         {
             return;
@@ -54,7 +54,7 @@ public class Shop : IShop
             ItemId = itemId, Count = count, Price = price == 0 ? proto.BuyPrice * count : price, Position = position
         };
         _items.Add(item);
-        _grid.SetBlock((uint)x, (uint)y, 1, proto.Size, item);
+        _grid.SetBlock((uint)x, (uint)y, 1, 1, item);
     }
 
     public void Open(IPlayerEntity player)

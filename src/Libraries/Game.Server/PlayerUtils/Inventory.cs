@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using QuantumCore.API;
 using QuantumCore.API.Core.Models;
 using QuantumCore.API.Extensions;
@@ -56,14 +56,8 @@ public class Inventory : IInventory
             var item = _grid.Get(x, y);
             if (item is null) return false;
 
-            var proto = _itemManager.GetItem(item.ItemId);
-            if (proto is null) return false;
-
-            var itemSize = proto.Size;
-            for (byte i = 0; i < itemSize; i++)
-            {
-                _grid.Set(x, y + i, null);
-            }
+            // every item takes exactly one slot, whatever its size in the item proto says
+            _grid.Set(x, y, null);
 
             return true;
         }
@@ -88,18 +82,10 @@ public class Inventory : IInventory
 
         public bool Place(ItemInstance item, uint x, uint y)
         {
-            var proto = _itemManager.GetItem(item.ItemId);
-            if (proto is null) return false;
-            var itemSize = proto.Size;
+            // every item takes exactly one slot, whatever its size in the item proto says
+            if (!IsSpaceAvailable(x, y, 1)) return false;
 
-            // Check if all required positions are free and in bounds
-            if (!IsSpaceAvailable(x, y, proto.Size)) return false;
-
-            // Place the item
-            for (byte i = 0; i < itemSize; i++)
-            {
-                _grid.Set(x, y + i, item);
-            }
+            _grid.Set(x, y, item);
 
             return true;
         }
@@ -123,10 +109,7 @@ public class Inventory : IInventory
             var x = (uint)(position % _width);
             var y = (uint)(position / _width);
 
-            var proto = _itemManager.GetItem(item.ItemId);
-            if (proto is null) return false;
-
-            return IsSpaceAvailable(x, y, proto.Size);
+            return IsSpaceAvailable(x, y, 1);
         }
 
         public bool IsSpaceAvailable(uint x, uint y, byte size)
