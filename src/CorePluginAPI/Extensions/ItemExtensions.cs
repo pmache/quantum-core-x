@@ -148,6 +148,11 @@ public static class ItemExtensions
             return EquipmentSlot.SHIELD;
         }
 
+        if ((int)wearFlags == 0)
+        {
+            return null; // not wearable (potions, materials, ...), it simply has no equipment slot
+        }
+
         throw new NotImplementedException($"No equipment slot for wear flags: {wearFlags}");
     }
 
