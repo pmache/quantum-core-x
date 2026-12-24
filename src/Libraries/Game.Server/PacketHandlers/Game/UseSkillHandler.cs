@@ -5,6 +5,10 @@ using QuantumCore.API.Packets;
 using QuantumCore.API.PluginTypes;
 using QuantumCore.Game.Extensions;
 using QuantumCore.Game.Skills;
+using QuantumCore.API.Game.Types.Entities;
+using QuantumCore.API.Game.World;
+using QuantumCore.Game.Extensions;
+using QuantumCore.Game.World.Entities;
 
 namespace QuantumCore.Game.PacketHandlers.Game;
 
@@ -32,16 +36,27 @@ public class UseSkillHandler : IGamePacketHandler<PlayerUseSkill>
         }
 
         var skillId = ctx.Packet.SkillId;
-        _options.SkillCooldownMs.TryGetValue(skillId, out var skillCooldownMs);
+        _options.Skills.TryGetValue(skillId, out var definition);
+        if (!_options.SkillCooldownMs.TryGetValue(skillId, out var skillCooldownMs))
+        {
+            skillCooldownMs = definition?.CooldownMs ?? 0;
+        }
+
         var result = _cooldowns.TryUse(player.Vid, skillId, ctx.Connection.Server.Clock.Elapsed,
             TimeSpan.FromMilliseconds(_options.GlobalCooldownMs), TimeSpan.FromMilliseconds(skillCooldownMs));
 
         switch (result)
         {
             case SkillUseResult.Accepted:
-                // The skill effect itself is not implemented yet.
                 _logger.LogDebug("Skill {SkillId} on target {TargetVid} accepted", skillId, ctx.Packet.TargetVid);
-                player.SendChatInfo($"Skill {skillId} accepted");
+                if (definition is null)
+                {
+                    player.SendChatInfo($"Skill {skillId} accepted (no effect)");
+                    break;
+                }
+
+                var hits = player is PlayerEntity caster ? ApplyDamage(caster, definition, ctx.Packet.TargetVid) : 0;
+                player.SendChatInfo($"Umiejetnosc {skillId}: trafiono celow: {hits}");
                 break;
             case SkillUseResult.GlobalCooldown:
                 player.SendChatInfo($"Skill {skillId} rejected: global cooldown");
@@ -52,5 +67,39 @@ public class UseSkillHandler : IGamePacketHandler<PlayerUseSkill>
         }
 
         return Task.CompletedTask;
+    }
+
+    private static int ApplyDamage(PlayerEntity player, SkillDefinition skill, int targetVid)
+    {
+        var hits = 0;
+        if (skill.Radius > 0)
+        {
+            foreach (var entity in player.NearbyEntities.ToArray())
+            {
+                if (entity.Type == EEntityType.MONSTER && !entity.Dead && Distance(player, entity) <= skill.Radius)
+                {
+                    player.SkillAttack(entity, skill.PowerPercent);
+                    hits++;
+                }
+            }
+
+            return hits;
+        }
+
+        var target = player.Map?.GetEntity((uint)targetVid);
+        if (target is not null && target.Type == EEntityType.MONSTER && !target.Dead &&
+            Distance(player, target) <= skill.Range)
+        {
+            player.SkillAttack(target, skill.PowerPercent);
+            hits++;
+        }
+
+        return hits;
+    }
+
+    private static double Distance(PlayerEntity a, IEntity b)
+    {
+        double dx = a.PositionX - b.PositionX, dy = a.PositionY - b.PositionY;
+        return Math.Sqrt(dx * dx + dy * dy);
     }
 }

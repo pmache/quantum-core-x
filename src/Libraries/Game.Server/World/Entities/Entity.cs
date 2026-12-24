@@ -228,7 +228,21 @@ public abstract class Entity : IEntity
         }
     }
 
-    private void MeleeAttack(IEntity victim)
+    /// <summary>
+    /// Melee hit scaled by <paramref name="powerPercent"/> (100 = a basic attack).
+    /// </summary>
+    public void SkillAttack(IEntity victim, int powerPercent)
+    {
+        ArgumentNullException.ThrowIfNull(victim);
+        if (this.PositionIsAttr(EMapAttributes.NON_PVP) || victim.PositionIsAttr(EMapAttributes.NON_PVP))
+        {
+            return;
+        }
+
+        MeleeAttack(victim, powerPercent);
+    }
+
+    private void MeleeAttack(IEntity victim, int powerPercent = 100)
     {
         // todo verify victim is in range
 
@@ -263,6 +277,8 @@ public abstract class Entity : IEntity
         {
             damage = CoreRandom.GenerateInt32(1, 6);
         }
+
+        damage = damage * powerPercent / 100;
 
         // todo reduce damage by weapon type resist
 

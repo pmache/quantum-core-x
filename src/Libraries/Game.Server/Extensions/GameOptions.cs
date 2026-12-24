@@ -35,6 +35,34 @@ public class CombatOptions
     /// Cooldown in milliseconds per skill id before the same skill can be used again. Skills not listed have none.
     /// </summary>
     public Dictionary<int, int> SkillCooldownMs { get; set; } = new();
+
+    /// <summary>
+    /// Damaging skills by skill id. A skill with Radius 0 hits only the target, otherwise every monster within
+    /// Radius (game units) of the caster.
+    /// </summary>
+    public Dictionary<int, SkillDefinition> Skills { get; set; } = new()
+    {
+        [1] = new SkillDefinition { Name = "Trójcięcie", PowerPercent = 200, Range = 400, CooldownMs = 0 },
+        [2] = new SkillDefinition { Name = "Wir miecza", PowerPercent = 140, Radius = 350, CooldownMs = 0 },
+        [3] = new SkillDefinition { Name = "Duchowy cios", PowerPercent = 400, Range = 400, CooldownMs = 6000 },
+        [4] = new SkillDefinition { Name = "Szał", PowerPercent = 300, Radius = 500, CooldownMs = 10000 },
+    };
+}
+
+public class SkillDefinition
+{
+    public string Name { get; set; } = "";
+
+    /// <summary>Damage relative to a basic attack, 100 = the same.</summary>
+    public int PowerPercent { get; set; } = 100;
+
+    /// <summary>Maximum distance to the target for single target skills.</summary>
+    public int Range { get; set; } = 400;
+
+    /// <summary>When above 0 the skill hits all monsters within this distance of the caster.</summary>
+    public int Radius { get; set; }
+
+    public int CooldownMs { get; set; }
 }
 
 public class DropOptions
