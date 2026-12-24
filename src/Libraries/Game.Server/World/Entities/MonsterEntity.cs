@@ -234,6 +234,11 @@ public class MonsterEntity : Entity
 
         CalculateDrops();
 
+        if (LastAttacker is not null)
+        {
+            _ = LastAttacker.WowQuests.OnMonsterKilledAsync(LastAttacker, Proto.Id);
+        }
+
         base.Die();
 
         var dead = new CharacterDead { Vid = Vid };

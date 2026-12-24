@@ -21,6 +21,7 @@ using QuantumCore.Extensions;
 using QuantumCore.Game.Extensions;
 using QuantumCore.Game.Persistence;
 using QuantumCore.Game.PlayerUtils;
+using QuantumCore.Game.Quests;
 using QuantumCore.Game.Skills;
 
 namespace QuantumCore.Game.World.Entities;
@@ -37,6 +38,7 @@ public class PlayerEntity : Entity, IPlayerEntity, IDisposable
     public IList<Guid> Groups { get; private set; }
     public IShop? Shop { get; set; }
     public IQuickSlotBar QuickSlotBar { get; }
+    public QuestLog WowQuests { get; private set; } = new(0);
     public IPlayerSkills Skills { get; private set; }
     public IQuest? CurrentQuest { get; set; }
     public Dictionary<string, IQuest> Quests { get; } = new();
@@ -175,6 +177,8 @@ public class PlayerEntity : Entity, IPlayerEntity, IDisposable
         var guildManager = _scope.ServiceProvider.GetRequiredService<IGuildManager>();
         Guild = await guildManager.GetGuildForPlayerAsync(Player.Id);
         Player.GuildId = Guild?.Id;
+        WowQuests = new QuestLog(Player.Id);
+        await WowQuests.LoadAsync();
         _questManager.InitializePlayer(this);
 
         CalculateDefence();
