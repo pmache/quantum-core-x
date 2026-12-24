@@ -627,6 +627,9 @@ public class PlayerSkills : IPlayerSkills
 
     private void AssignDefaultActiveSkills()
     {
+        // a freshly created character has no skill group yet, so there is nothing to assign
+        if ((byte)_player.Player.SkillGroup == 0) return;
+
         for (var i = 0; i < SKILL_COUNT; i++)
         {
             var skill = SkillList[(int)_player.Player.PlayerClass.GetClass(), (byte)_player.Player.SkillGroup - 1, i];
