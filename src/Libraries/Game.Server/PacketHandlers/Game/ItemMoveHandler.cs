@@ -46,6 +46,37 @@ public class ItemMoveHandler : IGamePacketHandler<ItemMove>
             // send item movement to client
             player.SendRemoveItem(ctx.Packet.FromWindow, ctx.Packet.FromPosition);
             player.SendItem(item);
+            return;
+        }
+
+        // Target occupied: try to swap with the item that sits there
+        var other = player.GetItem(ctx.Packet.ToWindow, ctx.Packet.ToPosition);
+        if (other is null || ReferenceEquals(other, item))
+        {
+            return;
+        }
+
+        var otherWindow = other.Window;
+        var otherPosition = (ushort)other.Position;
+        player.RemoveItem(item);
+        player.RemoveItem(other);
+
+        if (player.IsSpaceAvailable(item, ctx.Packet.ToWindow, ctx.Packet.ToPosition) &&
+            player.IsSpaceAvailable(other, ctx.Packet.FromWindow, ctx.Packet.FromPosition))
+        {
+            await player.SetItemAsync(item, ctx.Packet.ToWindow, ctx.Packet.ToPosition);
+            await player.SetItemAsync(other, ctx.Packet.FromWindow, ctx.Packet.FromPosition);
+
+            player.SendRemoveItem(ctx.Packet.FromWindow, ctx.Packet.FromPosition);
+            player.SendRemoveItem(otherWindow, otherPosition);
+            player.SendItem(item);
+            player.SendItem(other);
+        }
+        else
+        {
+            // does not fit, put both back where they were
+            await player.SetItemAsync(item, ctx.Packet.FromWindow, ctx.Packet.FromPosition);
+            await player.SetItemAsync(other, otherWindow, otherPosition);
         }
     }
 }
