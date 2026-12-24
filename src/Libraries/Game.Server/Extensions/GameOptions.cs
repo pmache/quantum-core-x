@@ -42,10 +42,23 @@ public class CombatOptions
     /// </summary>
     public Dictionary<int, SkillDefinition> Skills { get; set; } = new()
     {
+        // warrior 1-4, ninja 5-8, sura 9-12, shaman 13-16: slot n of a class is skill (class * 4 + n)
         [1] = new SkillDefinition { Name = "Trójcięcie", PowerPercent = 200, Range = 400, CooldownMs = 0 },
         [2] = new SkillDefinition { Name = "Wir miecza", PowerPercent = 140, Radius = 350, CooldownMs = 0 },
         [3] = new SkillDefinition { Name = "Duchowy cios", PowerPercent = 400, Range = 400, CooldownMs = 6000 },
         [4] = new SkillDefinition { Name = "Szał", PowerPercent = 300, Radius = 500, CooldownMs = 10000 },
+        [5] = new SkillDefinition { Name = "Szybki sztylet", PowerPercent = 180, Range = 500, CooldownMs = 0 },
+        [6] = new SkillDefinition { Name = "Deszcz strzał", PowerPercent = 130, Radius = 450, CooldownMs = 0 },
+        [7] = new SkillDefinition { Name = "Śmiertelny cios", PowerPercent = 420, Range = 450, CooldownMs = 6000 },
+        [8] = new SkillDefinition { Name = "Cień zabójcy", PowerPercent = 320, Radius = 450, CooldownMs = 10000 },
+        [9] = new SkillDefinition { Name = "Ognisty cios", PowerPercent = 190, Range = 400, CooldownMs = 0 },
+        [10] = new SkillDefinition { Name = "Mroczna fala", PowerPercent = 140, Radius = 350, CooldownMs = 0 },
+        [11] = new SkillDefinition { Name = "Płonące ostrze", PowerPercent = 410, Range = 400, CooldownMs = 6000 },
+        [12] = new SkillDefinition { Name = "Piekielna eksplozja", PowerPercent = 310, Radius = 500, CooldownMs = 10000 },
+        [13] = new SkillDefinition { Name = "Piorun", PowerPercent = 170, Range = 600, CooldownMs = 0 },
+        [14] = new SkillDefinition { Name = "Leczenie", HealPercent = 30, CooldownMs = 4000 },
+        [15] = new SkillDefinition { Name = "Gniew smoka", PowerPercent = 380, Range = 550, CooldownMs = 6000 },
+        [16] = new SkillDefinition { Name = "Błyskawice", PowerPercent = 300, Radius = 500, CooldownMs = 10000 },
     };
 }
 
@@ -63,6 +76,9 @@ public class SkillDefinition
     public int Radius { get; set; }
 
     public int CooldownMs { get; set; }
+
+    /// <summary>When above 0 the skill heals the caster by this percentage of the maximum health instead of dealing damage.</summary>
+    public int HealPercent { get; set; }
 }
 
 public class DropOptions

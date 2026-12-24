@@ -37,6 +37,13 @@ public class UseSkillHandler : IGamePacketHandler<PlayerUseSkill>
 
         var skillId = ctx.Packet.SkillId;
         _options.Skills.TryGetValue(skillId, out var definition);
+        if (definition is not null && player is PlayerEntity owner &&
+            (skillId - 1) / 4 != (int)owner.Player.PlayerClass.GetClass())
+        {
+            player.SendChatInfo("Ta umiejętność należy do innej klasy.");
+            return Task.CompletedTask;
+        }
+
         if (!_options.SkillCooldownMs.TryGetValue(skillId, out var skillCooldownMs))
         {
             skillCooldownMs = definition?.CooldownMs ?? 0;
@@ -55,6 +62,12 @@ public class UseSkillHandler : IGamePacketHandler<PlayerUseSkill>
                     break;
                 }
 
+                if (definition.HealPercent > 0 && player is PlayerEntity healer)
+                {
+                    Heal(healer, definition.HealPercent);
+                    break;
+                }
+
                 var hits = player is PlayerEntity caster ? ApplyDamage(caster, definition, ctx.Packet.TargetVid) : 0;
                 player.SendChatInfo($"Umiejetnosc {skillId}: trafiono celow: {hits}");
                 break;
@@ -67,6 +80,14 @@ public class UseSkillHandler : IGamePacketHandler<PlayerUseSkill>
         }
 
         return Task.CompletedTask;
+    }
+
+    private static void Heal(PlayerEntity player, int percent)
+    {
+        var maxHp = player.GetPoint(EPoint.MAX_HP);
+        player.Health = Math.Min((long)maxHp, player.Health + (long)maxHp * percent / 100);
+        player.SendPoints();
+        player.SendChatInfo($"Wyleczono {percent}% zdrowia.");
     }
 
     private static int ApplyDamage(PlayerEntity player, SkillDefinition skill, int targetVid)
