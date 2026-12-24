@@ -1,0 +1,46 @@
+# Quest definitions shared by the server and the client. One block per quest, "end" closes it.
+# Objectives (at most 3 per quest): kill <mob vnum> <count> <text>, collect <item vnum> <count> <text>, talk <npc vnum> 1 <text>
+# Collected items are taken from the backpack on hand-in.
+
+quest 1
+name Dzikie psy
+giver 20015
+turnin 20015
+level 1
+requires 0
+text Dzikie psy płaszczą ludzi z okolicy. Pomóż nam i zabij 5 dzikich psów na polach za wioską.
+progress Jeszcze nie skończyłeś. Dzikie psy wciąż krążą po polach.
+done Doskonale! Wioska znów jest bezpieczna. Oto twoja nagroda.
+kill 101 5 Zabij dzikie psy
+reward_exp 150
+reward_gold 500
+end
+
+quest 2
+name Wieści od kupca
+giver 20015
+turnin 20015
+level 1
+requires 1
+text Czekam na wieści z targu. Idź do sprzedawcy zaopatrzenia obok hali i porozmawiaj z nim, a potem wróć do mnie.
+progress Sprzedawca zaopatrzenia stoi obok hali. Porozmawiaj z nim.
+done Dziękuję za wieści! Weź to za fatygę.
+talk 9003 1 Porozmawiaj ze sprzedawcą zaopatrzenia
+reward_exp 100
+reward_gold 200
+end
+
+quest 3
+name Zapasy dla handlarza
+giver 9001
+turnin 9001
+level 2
+requires 1
+text Brakuje mi mikstur dla straży. Przynieś mi 2 Czerwone Mikstury (M), dzikie psy często je gubią.
+progress Nadal brakuje mi mikstur. Szukaj ich u dzikich psów.
+done Świetnie, straż będzie zadowolona. Weź swoją nagrodę.
+collect 27001 2 Zdobądź Czerwone Mikstury (M)
+reward_exp 200
+reward_gold 300
+reward_item 27002 2
+end

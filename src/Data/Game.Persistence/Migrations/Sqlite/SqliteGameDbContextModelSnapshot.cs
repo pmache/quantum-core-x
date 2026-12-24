@@ -15,7 +15,7 @@ namespace QuantumCore.Game.Persistence.Migrations.Sqlite
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.18");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.19");
 
             modelBuilder.Entity("QuantumCore.Game.Persistence.Entities.DeletedPlayer", b =>
                 {
@@ -457,6 +457,31 @@ namespace QuantumCore.Game.Persistence.Migrations.Sqlite
                         });
                 });
 
+            modelBuilder.Entity("QuantumCore.Game.Persistence.Entities.PlayerQuest", b =>
+                {
+                    b.Property<uint>("PlayerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("QuestId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ushort>("Progress0")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ushort>("Progress1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ushort>("Progress2")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte>("State")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("PlayerId", "QuestId");
+
+                    b.ToTable("PlayerQuests");
+                });
+
             modelBuilder.Entity("QuantumCore.Game.Persistence.Entities.PlayerQuickSlot", b =>
                 {
                     b.Property<uint>("PlayerId")
@@ -630,6 +655,17 @@ namespace QuantumCore.Game.Persistence.Migrations.Sqlite
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("QuantumCore.Game.Persistence.Entities.PlayerQuest", b =>
+                {
+                    b.HasOne("QuantumCore.Game.Persistence.Entities.Player", "Player")
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
                 });
 
             modelBuilder.Entity("QuantumCore.Game.Persistence.Entities.PlayerQuickSlot", b =>

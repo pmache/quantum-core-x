@@ -142,6 +142,7 @@ public class Shop : IShop
 
         p.SendPoints();
         p.SendItem(playerItem);
+        await p.WowQuests.OnInventoryChangedAsync(p);
     }
 
     public async Task SellAsync(IPlayerEntity player, byte position)

@@ -29,6 +29,7 @@ public static class ServiceExtensions
         });
         services.AddScoped<IDbPlayerRepository, DbPlayerRepository>();
         services.AddScoped<IDbPlayerSkillsRepository, DbPlayerSkillsRepository>();
+        services.AddScoped<IPlayerQuestRepository, PlayerQuestRepository>();
         services.AddScoped<ICommandPermissionRepository, CommandPermissionRepository>();
         services.AddScoped<IItemRepository, ItemRepository>();
 

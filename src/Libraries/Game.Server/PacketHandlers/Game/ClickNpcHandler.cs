@@ -23,5 +23,10 @@ public class ClickNpcHandler : IGamePacketHandler<ClickNpc>
         }
 
         await GameEventManager.OnNpcClickAsync(entity.EntityClass, player);
+
+        if (player is World.Entities.PlayerEntity p)
+        {
+            await p.WowQuests.OnNpcTalkAsync(p, entity.EntityClass);
+        }
     }
 }
