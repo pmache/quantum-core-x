@@ -135,6 +135,7 @@ public class Shop : IShop
         if (!await p.Inventory.PlaceItemAsync(playerItem))
         {
             p.Connection.Send(new ShopNoSpaceLeft());
+            return;
         }
 
         p.AddPoint(EPoint.GOLD, -(int)item.Price);
@@ -162,9 +163,10 @@ public class Shop : IShop
             return;
         }
 
+        var sellPrice = (int)proto.SellPrice * item.Count;
         if (await p.DestroyItemAsync(item))
         {
-            p.AddPoint(EPoint.GOLD, (int)proto.SellPrice);
+            p.AddPoint(EPoint.GOLD, sellPrice);
             p.SendPoints();
         }
     }
