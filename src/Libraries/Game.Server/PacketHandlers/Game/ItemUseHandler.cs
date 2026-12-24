@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using QuantumCore.API;
 using QuantumCore.API.Extensions;
+using QuantumCore.API.Game.Types.Entities;
 using QuantumCore.API.Game.Types.Items;
 using QuantumCore.API.Game.Types.Skills;
 using QuantumCore.API.Packets;
@@ -16,9 +17,12 @@ internal class ItemUseHandler : IGamePacketHandler<ItemUse>
     private readonly IItemManager _itemManager;
     private readonly ILogger<ItemUseHandler> _logger;
     private readonly SkillsOptions _skillsOptions;
+    private readonly IItemRepository _itemRepository;
 
-    public ItemUseHandler(IItemManager itemManager, ILogger<ItemUseHandler> logger, IOptions<GameOptions> gameOptions)
+    public ItemUseHandler(IItemManager itemManager, ILogger<ItemUseHandler> logger, IOptions<GameOptions> gameOptions,
+        IItemRepository itemRepository)
     {
+        _itemRepository = itemRepository;
         _itemManager = itemManager;
         _logger = logger;
         _skillsOptions = gameOptions.Value.Skills;
@@ -124,6 +128,30 @@ internal class ItemUseHandler : IGamePacketHandler<ItemUse>
             player.Skills.SetSkillNextReadTime(skill, (int)currentTime + delay);
             player.RemoveItem(item);
             player.SendRemoveItem(ctx.Packet.Window, ctx.Packet.Position);
+        }
+        else if (itemProto.IsType(EItemType.USE) && itemProto.Subtype == 0 && itemProto.Values.Length > 0 && itemProto.Values[0] > 0)
+        {
+            // healing potion: value 0 is the amount of HP restored
+            if (player.Dead)
+            {
+                return;
+            }
+
+            var maxHp = player.GetPoint(EPoint.MAX_HP);
+            player.Health = Math.Min((long)maxHp, player.Health + itemProto.Values[0]);
+
+            if (item.Count > 1)
+            {
+                item.Count--;
+                await item.PersistAsync(_itemRepository);
+                player.SendItem(item);
+            }
+            else
+            {
+                await player.DestroyItemAsync(item);
+            }
+
+            player.SendPoints();
         }
         else if (itemProto.Id == _skillsOptions.SoulStoneId)
         {

@@ -284,8 +284,8 @@ public class MonsterEntity : Entity
         // Finally, drop the items
         foreach (var drop in drops)
         {
-            // todo: if drop is yang, adjust the amount in function below instead of '1'
-            _map.AddGroundItem(drop, PositionX, PositionY, 1, LastAttacker.Name);
+            // yang drops carry their amount in the stack count
+            _map.AddGroundItem(drop, PositionX, PositionY, drop.ItemId == 1 ? (uint)drop.Count : 1u, LastAttacker.Name);
         }
     }
 
