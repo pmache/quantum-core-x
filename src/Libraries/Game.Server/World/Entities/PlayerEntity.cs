@@ -303,7 +303,7 @@ public class PlayerEntity : Entity, IPlayerEntity, IDisposable
 
         var calculatedSpeed = MovementSpeed * (1 + modifier / 100);
 
-        MovementSpeed = (byte)Math.Min(calculatedSpeed, byte.MaxValue);
+        MovementSpeed = (byte)Math.Clamp(calculatedSpeed, 1, byte.MaxValue);
         _logger.LogDebug("Calculate Movement value for {Name}, result: {MovementSpeed}", Name, MovementSpeed);
     }
 
@@ -340,7 +340,7 @@ public class PlayerEntity : Entity, IPlayerEntity, IDisposable
             modifier += proto.GetApplyValue(EApplyType.ATTACK_SPEED);
         }
 
-        AttackSpeed = (byte)Math.Min(AttackSpeed * (1 + modifier / 100), byte.MaxValue);
+        AttackSpeed = (byte)Math.Clamp(AttackSpeed * (1 + modifier / 100), 1, byte.MaxValue);
     }
 
     public override void Die()
