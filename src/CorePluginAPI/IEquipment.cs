@@ -16,6 +16,10 @@ public interface IEquipment
     ItemInstance? Earrings { get; }
     ItemInstance? Costume { get; }
     ItemInstance? Hair { get; }
+    ItemInstance? Unique1 { get; }
+    ItemInstance? Unique2 { get; }
+    ItemInstance? Arrow { get; }
+    ItemInstance? Shield { get; }
     bool SetItem(ItemInstance item);
     bool SetItem(ItemInstance item, ushort position);
     ItemInstance? GetItem(EquipmentSlot slot);

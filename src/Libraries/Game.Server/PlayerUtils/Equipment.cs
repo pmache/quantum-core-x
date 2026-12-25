@@ -18,6 +18,10 @@ public class Equipment : IEquipment
     public ItemInstance? Earrings { get; private set; }
     public ItemInstance? Costume { get; private set; }
     public ItemInstance? Hair { get; private set; }
+    public ItemInstance? Unique1 { get; private set; }
+    public ItemInstance? Unique2 { get; private set; }
+    public ItemInstance? Arrow { get; private set; }
+    public ItemInstance? Shield { get; private set; }
 
     private long _offset;
 
@@ -64,6 +68,18 @@ public class Equipment : IEquipment
             case EquipmentSlot.HAIR:
                 Hair = item;
                 return true;
+            case EquipmentSlot.UNIQUE1:
+                Unique1 = item;
+                return true;
+            case EquipmentSlot.UNIQUE2:
+                Unique2 = item;
+                return true;
+            case EquipmentSlot.ARROW:
+                Arrow = item;
+                return true;
+            case EquipmentSlot.SHIELD:
+                Shield = item;
+                return true;
         }
 
         return false;
@@ -91,6 +107,14 @@ public class Equipment : IEquipment
                 return Costume;
             case EquipmentSlot.HAIR:
                 return Hair;
+            case EquipmentSlot.UNIQUE1:
+                return Unique1;
+            case EquipmentSlot.UNIQUE2:
+                return Unique2;
+            case EquipmentSlot.ARROW:
+                return Arrow;
+            case EquipmentSlot.SHIELD:
+                return Shield;
         }
 
         return null;
@@ -132,6 +156,18 @@ public class Equipment : IEquipment
                 return true;
             case EquipmentSlot.HAIR:
                 Hair = null;
+                return true;
+            case EquipmentSlot.UNIQUE1:
+                Unique1 = null;
+                return true;
+            case EquipmentSlot.UNIQUE2:
+                Unique2 = null;
+                return true;
+            case EquipmentSlot.ARROW:
+                Arrow = null;
+                return true;
+            case EquipmentSlot.SHIELD:
+                Shield = null;
                 return true;
         }
 
@@ -185,6 +221,26 @@ public class Equipment : IEquipment
         {
             player.SendItem(Hair);
         }
+
+        if (Unique1 is not null)
+        {
+            player.SendItem(Unique1);
+        }
+
+        if (Unique2 is not null)
+        {
+            player.SendItem(Unique2);
+        }
+
+        if (Arrow is not null)
+        {
+            player.SendItem(Arrow);
+        }
+
+        if (Shield is not null)
+        {
+            player.SendItem(Shield);
+        }
     }
 
     public bool IsSuitable(IItemManager itemManager, ItemInstance item, ushort position)
@@ -219,6 +275,13 @@ public class Equipment : IEquipment
                 return proto.IsType(EItemType.COSTUME) && proto.IsSubtype(EItemSubtype.COSTUME_BODY);
             case EquipmentSlot.HAIR:
                 return proto.IsType(EItemType.COSTUME) && proto.IsSubtype(EItemSubtype.COSTUME_HAIR);
+            case EquipmentSlot.UNIQUE1:
+            case EquipmentSlot.UNIQUE2:
+                return wearFlags.HasFlag(EWearFlags.UNIQUE);
+            case EquipmentSlot.ARROW:
+                return wearFlags.HasFlag(EWearFlags.ARROW);
+            case EquipmentSlot.SHIELD:
+                return wearFlags.HasFlag(EWearFlags.SHIELD);
             default:
                 return false;
         }
