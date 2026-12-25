@@ -307,6 +307,25 @@ public class PlayerEntity : Entity, IPlayerEntity, IDisposable
         _logger.LogDebug("Calculate Movement value for {Name}, result: {MovementSpeed}", Name, MovementSpeed);
     }
 
+    /// <summary>
+    /// Attack grade: level and strength plus attack bonuses from all worn items.
+    /// </summary>
+    private uint CalculateAttackGrade()
+    {
+        var grade = (int)(Player.Level * 2 + Player.St * 2);
+        foreach (var slot in Enum.GetValues<EquipmentSlot>())
+        {
+            var item = Inventory.EquipmentWindow.GetItem(slot);
+            if (item is null) continue;
+            var proto = _itemManager.GetItem(item.ItemId);
+            if (proto is null) continue;
+
+            grade += proto.GetApplyValue(EApplyType.ATT_GRADE_BONUS);
+        }
+
+        return (uint)Math.Max(0, grade);
+    }
+
     private void CalculateAttackSpeed()
     {
         AttackSpeed = PlayerConstants.DEFAULT_ATTACK_SPEED;
@@ -832,12 +851,14 @@ public class PlayerEntity : Entity, IPlayerEntity, IDisposable
             case EPoint.MAX_WEAPON_DAMAGE:
                 return Player.MaxWeaponDamage;
             case EPoint.MIN_ATTACK_DAMAGE:
-                return Player.MinAttackDamage;
+                return (uint)Math.Max(0, GetMinDamage() + GetBonusDamage());
             case EPoint.MAX_ATTACK_DAMAGE:
-                return Player.MaxAttackDamage;
+                return (uint)Math.Max(0, Math.Max(GetMinDamage(), GetMaxDamage()) + GetBonusDamage());
             case EPoint.DEFENCE:
             case EPoint.DEFENCE_GRADE:
                 return _defence;
+            case EPoint.ATTACK_GRADE:
+                return CalculateAttackGrade();
             case EPoint.STATUS_POINTS:
                 return Player.AvailableStatusPoints;
             case EPoint.PLAY_TIME:

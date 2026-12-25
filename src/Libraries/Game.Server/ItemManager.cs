@@ -6,6 +6,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 using QuantumCore.API;
 using QuantumCore.API.Core.Models;
+using QuantumCore.API.Game.Types.Items;
 using QuantumCore.Game.Types;
 
 namespace QuantumCore.Game;
@@ -110,6 +111,36 @@ internal sealed class ItemManager : IItemManager, ILoadable
             MagicItemPercentage = proto.MagicItemPercentage
         }).Where(proto => !PlayerUtils.BagItems.Definitions().Any(b => b.Id == proto.Id))
             .Concat(PlayerUtils.BagItems.Definitions()).ToImmutableArray();
+
+        DumpItemStats();
+    }
+
+    /// <summary>
+    /// Writes a tab separated summary of the item stats for tools and clients
+    /// when the QC_DUMP_ITEMSTATS environment variable names a target file.
+    /// Columns: id, type, subtype, wear flags, anti flags, level limit, values 0-5, applies as type:value pairs.
+    /// </summary>
+    private void DumpItemStats()
+    {
+        var target = Environment.GetEnvironmentVariable("QC_DUMP_ITEMSTATS");
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            return;
+        }
+
+        var sb = new StringBuilder();
+        foreach (var item in _items)
+        {
+            var level = item.Limits.Where(l => l.Type == (byte)ELimitType.LEVEL).Select(l => l.Value).FirstOrDefault();
+            var applies = string.Join(';', item.Applies.Where(x => x.Value != 0).Select(x => $"{x.Type}:{x.Value}"));
+            var values = string.Join('\t', item.Values.Take(6));
+            sb.Append(item.Id).Append('\t').Append(item.Type).Append('\t').Append(item.Subtype).Append('\t')
+                .Append(item.WearFlags).Append('\t').Append(item.AntiFlags).Append('\t').Append(level).Append('\t')
+                .Append(values).Append('\t').Append(applies).Append('\n');
+        }
+
+        File.WriteAllText(target, sb.ToString());
+        _logger.LogInformation("Item stats written to {Path}", target);
     }
 
     /// <summary>
